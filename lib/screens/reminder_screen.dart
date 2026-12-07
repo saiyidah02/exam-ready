@@ -318,6 +318,12 @@ String formatReminderTime(String? payload) {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryTextColor = isDark ? Colors.white : const Color(0xFF17324D);
+    final secondaryTextColor = isDark ? const Color(0xFFB9C7D4) : Colors.grey;
+    final cardColor = isDark ? const Color(0xFF152331) : Colors.white;
+    final accentColor = isDark ? const Color(0xFF8FC5DF) : const Color(0xFF244E68);
+    final accentBackground = isDark ? const Color(0xFF344657) : const Color(0xFFE6EEF3);
     if (isLoading) {
       return const Center(
         child: CircularProgressIndicator(),
@@ -330,20 +336,20 @@ String formatReminderTime(String? payload) {
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.all(20),
         children: [
-          const Text(
+          Text(
             'Never Miss a Revision',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF17324D),
+              color: primaryTextColor,
             ),
           ),
 
           const SizedBox(height: 8),
 
-          const Text(
+          Text(
             'Plan your study sessions and stay on track.',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: secondaryTextColor),
           ),
 
           const SizedBox(height: 24),
@@ -393,31 +399,31 @@ String formatReminderTime(String? payload) {
 
           const SizedBox(height: 24),
 
-          const Text(
+          Text(
             'Scheduled Reminders',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF17324D),
+              color: primaryTextColor,
             ),
           ),
 
           const SizedBox(height: 12),
 
           if (reminders.isEmpty)
-            const Padding(
-              padding: EdgeInsets.all(24),
+            Padding(
+              padding: const EdgeInsets.all(24),
               child: Center(
                 child: Text(
                   'No study reminders yet.',
-                  style: TextStyle(color: Colors.grey),
+                  style: TextStyle(color: secondaryTextColor),
                 ),
               ),
             ),
 
           ...reminders.map((reminder) {
   return Card(
-    color: Colors.white,
+    color: cardColor,
     margin: const EdgeInsets.only(bottom: 14),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(18),
@@ -429,11 +435,11 @@ String formatReminderTime(String? payload) {
         children: [
           Row(
             children: [
-              const CircleAvatar(
-                backgroundColor: Color(0xFFE6EEF3),
+              CircleAvatar(
+                backgroundColor: accentBackground,
                 child: Icon(
                   Icons.notifications_active,
-                  color: Color(0xFF244E68),
+                  color: accentColor,
                 ),
               ),
 
@@ -446,17 +452,17 @@ String formatReminderTime(String? payload) {
                   children: [
                     Text(
                       reminder.title ?? 'Study Reminder',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF17324D),
+                        color: primaryTextColor,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       reminder.body ?? '',
-                      style: const TextStyle(
-                        color: Colors.grey,
+                      style: TextStyle(
+                        color: secondaryTextColor,
                       ),
                     ),
                   ],
@@ -479,10 +485,10 @@ String formatReminderTime(String? payload) {
 
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.calendar_month,
                 size: 20,
-                color: Color(0xFF244E68),
+                color: accentColor,
               ),
               const SizedBox(width: 10),
               Text(
@@ -495,10 +501,10 @@ String formatReminderTime(String? payload) {
 
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.access_time,
                 size: 20,
-                color: Color(0xFF244E68),
+                color: accentColor,
               ),
               const SizedBox(width: 10),
               Text(
@@ -515,13 +521,13 @@ String formatReminderTime(String? payload) {
               vertical: 7,
             ),
             decoration: BoxDecoration(
-              color: const Color(0xFFE5F5E9),
+              color: isDark ? const Color(0xFF234537) : const Color(0xFFE5F5E9),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Text(
+            child: Text(
               'Scheduled',
               style: TextStyle(
-                color: Colors.green,
+                color: isDark ? const Color(0xFFA7E4BE) : const Color(0xFF237A43),
                 fontSize: 12,
                 fontWeight: FontWeight.bold,
               ),

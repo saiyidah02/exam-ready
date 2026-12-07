@@ -42,6 +42,7 @@ class RevisionScreen extends StatelessWidget {
     builder: (dialogContext) {
       return StatefulBuilder(
         builder: (context, setDialogState) {
+          final colors = Theme.of(context).colorScheme;
           return AlertDialog(
             title: const Text('Add Revision Topic'),
             content: SingleChildScrollView(
@@ -78,9 +79,9 @@ class RevisionScreen extends StatelessWidget {
                       hintText: 'Type or use microphone',
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
-                        icon: const Icon(
+                        icon: Icon(
                           Icons.mic_rounded,
-                          color: Color(0xFF244E68),
+                          color: colors.primary,
                         ),
                         onPressed: () async {
                           if (speech.isListening) {
@@ -129,12 +130,12 @@ class RevisionScreen extends StatelessWidget {
 
                   const SizedBox(height: 12),
 
-                  const Row(
+                  Row(
                     children: [
                       Icon(
                         Icons.info_outline,
                         size: 18,
-                        color: Colors.grey,
+                        color: colors.onSurfaceVariant,
                       ),
                       SizedBox(width: 8),
                       Expanded(
@@ -143,7 +144,7 @@ class RevisionScreen extends StatelessWidget {
                           'a topic using your voice.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.grey,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ),
@@ -197,6 +198,8 @@ class RevisionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     final completed = topics
         .where((topic) => topic.isCompleted)
         .length;
@@ -210,18 +213,18 @@ class RevisionScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'My Revision Plan',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF17324D),
+              color: colors.onSurface,
             ),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Track your examination preparation.',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
 
@@ -281,12 +284,12 @@ class RevisionScreen extends StatelessWidget {
           const SizedBox(height: 24),
 
           if (topics.isEmpty)
-            const Center(
+            Center(
               child: Padding(
                 padding: EdgeInsets.all(25),
                 child: Text(
                   'No revision topics added yet.',
-                  style: TextStyle(color: Colors.grey),
+                  style: TextStyle(color: colors.onSurfaceVariant),
                 ),
               ),
             ),
@@ -309,7 +312,7 @@ class RevisionScreen extends StatelessWidget {
                 subjectCompleted / subjectTopics.length;
 
             return Card(
-              color: Colors.white,
+              color: theme.cardTheme.color,
               margin: const EdgeInsets.only(bottom: 16),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
@@ -321,10 +324,10 @@ class RevisionScreen extends StatelessWidget {
                   children: [
                     Text(
                       exam.subjectCode,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF17324D),
+                        color: colors.onSurface,
                       ),
                     ),
                     Text(exam.subjectName),

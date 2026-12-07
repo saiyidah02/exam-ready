@@ -235,10 +235,12 @@ Future<void> deleteRevisionTopic(
     String value,
     String label,
   ) {
+    final colors = Theme.of(context).colorScheme;
+    final cardColor = Theme.of(context).cardTheme.color ?? colors.surface;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardColor,
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
@@ -246,22 +248,22 @@ Future<void> deleteRevisionTopic(
         children: [
           Icon(
             icon,
-            color: const Color(0xFF244E68),
+            color: colors.primary,
             size: 28,
           ),
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF17324D),
+              color: colors.onSurface,
             ),
           ),
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.grey,
+            style: TextStyle(
+              color: colors.onSurfaceVariant,
               fontSize: 12,
             ),
           ),
@@ -271,6 +273,8 @@ Future<void> deleteRevisionTopic(
   }
 
   Widget buildDashboard() {
+    final colors = Theme.of(context).colorScheme;
+    final cardColor = Theme.of(context).cardTheme.color ?? colors.surface;
     final upcomingExams = _exams
         .where((exam) => exam.daysLeft >= 0)
         .toList();
@@ -289,13 +293,13 @@ Future<void> deleteRevisionTopic(
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF17324D),
+              color: colors.onSurface,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Ready for your next examination?',
-            style: TextStyle(color: Colors.grey),
+            style: TextStyle(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
 
@@ -391,12 +395,12 @@ Future<void> deleteRevisionTopic(
             mainAxisAlignment:
                 MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'My Examinations',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF17324D),
+                  color: colors.onSurface,
                 ),
               ),
               TextButton(
@@ -417,7 +421,7 @@ Future<void> deleteRevisionTopic(
               width: double.infinity,
               padding: const EdgeInsets.all(28),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: cardColor,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: const Column(
@@ -435,13 +439,14 @@ Future<void> deleteRevisionTopic(
           else
             ..._exams.map(
               (exam) => Card(
-                color: Colors.white,
+                color: cardColor,
                 child: ListTile(
-                  leading: const CircleAvatar(
-                    backgroundColor: Color(0xFFE6EEF3),
+                  textColor: colors.onSurface,
+                  leading: CircleAvatar(
+                    backgroundColor: colors.primaryContainer,
                     child: Icon(
                       Icons.menu_book,
-                      color: Color(0xFF244E68),
+                      color: colors.onPrimaryContainer,
                     ),
                   ),
                   title: Text(
@@ -450,13 +455,17 @@ Future<void> deleteRevisionTopic(
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  subtitle: Text(exam.subjectName),
+                  subtitle: Text(
+                    exam.subjectName,
+                    style: TextStyle(color: colors.onSurfaceVariant),
+                  ),
                   trailing: Text(
                     exam.daysLeft < 0
                         ? 'Completed'
                         : exam.daysLeft == 0
                             ? 'Today'
                             : '${exam.daysLeft} days',
+                    style: TextStyle(color: colors.onSurfaceVariant),
                   ),
                   onTap: () => editExam(exam),
                 ),
@@ -558,8 +567,10 @@ Future<void> deleteRevisionTopic(
           : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        indicatorColor: const Color(0xFFC9DDE0),
-        backgroundColor: Colors.white,
+        indicatorColor: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF244E68)
+            : const Color(0xFFC9DDE0),
+        backgroundColor: Theme.of(context).navigationBarTheme.backgroundColor,
         onDestinationSelected: (index) {
           setState(() {
             _selectedIndex = index;

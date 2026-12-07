@@ -147,7 +147,9 @@ class _ProfileSetupScreenState
                     height: 90,
 
                     decoration: BoxDecoration(
-                      color: colors.primary,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? const Color(0xFF244E68)
+                          : colors.primary,
 
                       borderRadius:
                           BorderRadius.circular(24),
@@ -181,8 +183,8 @@ class _ProfileSetupScreenState
                       ? 'Keep your profile up to date.'
                       : 'Personalize your study experience.',
 
-                  style: const TextStyle(
-                    color: Colors.grey,
+                  style: TextStyle(
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
 
@@ -277,7 +279,7 @@ class _ProfileSetupScreenState
 
                 const SizedBox(height: 16),
 
-                const Center(
+                Center(
                   child: Text(
                     'Your profile is stored locally '
                     'on this device.',
@@ -286,7 +288,7 @@ class _ProfileSetupScreenState
 
                     style: TextStyle(
                       fontSize: 12,
-                      color: Colors.grey,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 ),

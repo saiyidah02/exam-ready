@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/profile_model.dart';
 import 'profile_setup_screen.dart';
+import '../services/settings_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final StudentProfile? profile;
@@ -46,7 +47,7 @@ class ProfileScreen extends StatelessWidget {
       padding: const EdgeInsets.all(18),
 
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(18),
       ),
 
@@ -74,9 +75,9 @@ class ProfileScreen extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurfaceVariant,
             ),
           ),
         ],
@@ -85,6 +86,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Widget informationTile(
+    BuildContext context,
     IconData icon,
     String label,
     String value,
@@ -93,9 +95,9 @@ class ProfileScreen extends StatelessWidget {
       leading: Icon(icon),
       title: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
-          color: Colors.grey,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
         ),
       ),
       subtitle: Text(
@@ -110,8 +112,9 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final primary =
-        Theme.of(context).colorScheme.primary;
+    final primary = Theme.of(context).brightness == Brightness.dark
+        ? const Color(0xFF244E68)
+        : Theme.of(context).colorScheme.primary;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -249,7 +252,7 @@ class ProfileScreen extends StatelessWidget {
 
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardTheme.color,
               borderRadius:
                   BorderRadius.circular(18),
             ),
@@ -257,6 +260,7 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               children: [
                 informationTile(
+                  context,
                   Icons.person_outline,
                   'Full Name',
                   profile?.name ?? 'Not set',
@@ -265,6 +269,7 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(height: 1),
 
                 informationTile(
+                  context,
                   Icons.badge_outlined,
                   'Student ID',
                   profile?.studentId ?? 'Not set',
@@ -273,6 +278,7 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(height: 1),
 
                 informationTile(
+                  context,
                   Icons.school_outlined,
                   'Programme',
                   profile?.programme ?? 'Not set',
@@ -281,6 +287,7 @@ class ProfileScreen extends StatelessWidget {
                 const Divider(height: 1),
 
                 informationTile(
+                  context,
                   Icons.menu_book_outlined,
                   'Semester',
                   profile?.semester ?? 'Not set',
@@ -290,12 +297,50 @@ class ProfileScreen extends StatelessWidget {
           ),
 
           const SizedBox(height: 24),
+          const SizedBox(height: 24),
 
-          const Center(
+const Text(
+  'Settings',
+  style: TextStyle(
+    fontSize: 20,
+    fontWeight: FontWeight.bold,
+  ),
+),
+
+const SizedBox(height: 12),
+
+Card(
+  child: ValueListenableBuilder<bool>(
+    valueListenable:
+        SettingsService.instance.darkMode,
+    builder: (context, isDark, child) {
+      return SwitchListTile(
+        secondary: Icon(
+          isDark
+              ? Icons.dark_mode
+              : Icons.light_mode_outlined,
+        ),
+        title: const Text('Dark Mode'),
+        subtitle: const Text(
+          'Change app appearance',
+        ),
+        value: isDark,
+        onChanged: (value) async {
+          await SettingsService.instance
+              .saveDarkMode(value);
+        },
+      );
+    },
+  ),
+),
+
+const SizedBox(height: 24),
+
+          Center(
             child: Text(
               'ExamReady • Version 1.0.0',
               style: TextStyle(
-                color: Colors.grey,
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,
               ),
             ),

@@ -15,6 +15,12 @@ class ExamScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryTextColor = isDark ? Colors.white : const Color(0xFF17324D);
+    final secondaryTextColor = isDark ? const Color(0xFFB9C7D4) : Colors.grey;
+    final cardColor = isDark ? const Color(0xFF152331) : Colors.white;
+    final accentColor = isDark ? const Color(0xFF8FC5DF) : const Color(0xFF244E68);
+    final accentBackground = isDark ? const Color(0xFF344657) : const Color(0xFFE6EEF3);
     if (exams.isEmpty) {
       return const Center(
         child: Column(
@@ -49,7 +55,7 @@ class ExamScreen extends StatelessWidget {
                 : '${exam.daysLeft} days left';
 
         return Card(
-          color: Colors.white,
+          color: cardColor,
           margin: const EdgeInsets.only(bottom: 14),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
@@ -65,13 +71,13 @@ class ExamScreen extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE6EEF3),
+                        color: accentBackground,
                         borderRadius:
                             BorderRadius.circular(12),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.menu_book_rounded,
-                        color: Color(0xFF244E68),
+                        color: accentColor,
                       ),
                     ),
                     const SizedBox(width: 12),
@@ -82,10 +88,10 @@ class ExamScreen extends StatelessWidget {
                         children: [
                           Text(
                             exam.subjectCode,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF17324D),
+                              color: primaryTextColor,
                             ),
                           ),
                           Text(exam.subjectName),
@@ -116,10 +122,10 @@ class ExamScreen extends StatelessWidget {
                 const Divider(height: 24),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_month,
                       size: 18,
-                      color: Colors.grey,
+                      color: secondaryTextColor,
                     ),
                     const SizedBox(width: 8),
                     Text(
@@ -130,10 +136,10 @@ class ExamScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.access_time,
                       size: 18,
-                      color: Colors.grey,
+                      color: secondaryTextColor,
                     ),
                     const SizedBox(width: 8),
                     Text(time),
@@ -142,10 +148,10 @@ class ExamScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.location_on_outlined,
                       size: 18,
-                      color: Colors.grey,
+                      color: secondaryTextColor,
                     ),
                     const SizedBox(width: 8),
                     Expanded(child: Text(exam.venue)),
@@ -158,14 +164,14 @@ class ExamScreen extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE6EEF3),
+                    color: accentBackground,
                     borderRadius:
                         BorderRadius.circular(20),
                   ),
                   child: Text(
                     countdown,
-                    style: const TextStyle(
-                      color: Color(0xFF244E68),
+                    style: TextStyle(
+                      color: accentColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
