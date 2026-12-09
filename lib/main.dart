@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'screens/splash_screen.dart';
 import 'services/settings_service.dart';
 
@@ -13,12 +14,21 @@ class ExamReadyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ValueListenableBuilder<bool>(
-      valueListenable: SettingsService.instance.darkMode,
-      builder: (context, isDark, child) {
+    final settings = SettingsService.instance;
+    return ListenableBuilder(
+      listenable: Listenable.merge([settings.darkMode, settings.language]),
+      builder: (context, child) {
+        final isDark = settings.darkMode.value;
         return MaterialApp(
           title: 'ExamReady',
           debugShowCheckedModeBanner: false,
+          locale: Locale(settings.language.value),
+          supportedLocales: const [Locale('en'), Locale('ms')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
           themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
 
           theme: ThemeData(

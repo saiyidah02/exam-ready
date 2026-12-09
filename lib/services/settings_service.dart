@@ -10,8 +10,15 @@ class SettingsService {
   final ValueNotifier<bool> darkMode =
       ValueNotifier<bool>(false);
 
+  final ValueNotifier<String> language = ValueNotifier<String>('en');
+
+  static String normalizeLanguage(String value) {
+    return value == 'ms' || value == 'bm' ? 'ms' : 'en';
+  }
+
   Future<void> initialize() async {
     darkMode.value = await getDarkMode();
+    language.value = await getLanguage();
   }
 
   Future<void> saveDarkMode(bool value) async {
@@ -30,17 +37,19 @@ class SettingsService {
     return prefs.getBool('dark_mode') ?? false;
   }
 
-  Future<void> saveLanguage(String language) async {
+  Future<void> saveLanguage(String value) async {
     final prefs =
         await SharedPreferences.getInstance();
 
-    await prefs.setString('app_language', language);
+    final selected = normalizeLanguage(value);
+    await prefs.setString('app_language', selected);
+    language.value = selected;
   }
 
   Future<String> getLanguage() async {
     final prefs =
         await SharedPreferences.getInstance();
 
-    return prefs.getString('app_language') ?? 'en';
+    return normalizeLanguage(prefs.getString('app_language') ?? 'en');
   }
 }

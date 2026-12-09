@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 
 class ExamScreen extends StatelessWidget {
@@ -22,7 +23,7 @@ class ExamScreen extends StatelessWidget {
     final accentColor = isDark ? const Color(0xFF8FC5DF) : const Color(0xFF244E68);
     final accentBackground = isDark ? const Color(0xFF344657) : const Color(0xFFE6EEF3);
     if (exams.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -32,7 +33,7 @@ class ExamScreen extends StatelessWidget {
               color: Color(0xFF8AA8B9),
             ),
             SizedBox(height: 12),
-            Text('No examinations added'),
+            Text(context.tr('No examinations added', 'Tiada peperiksaan ditambah')),
           ],
         ),
       );
@@ -49,10 +50,10 @@ class ExamScreen extends StatelessWidget {
             .format(context);
 
         final countdown = exam.daysLeft < 0
-            ? 'Completed'
+            ? context.tr('Completed', 'Selesai')
             : exam.daysLeft == 0
-                ? 'Today'
-                : '${exam.daysLeft} days left';
+                ? context.tr('Today', 'Hari ini')
+                : context.tr('${exam.daysLeft} days left', '${exam.daysLeft} hari lagi');
 
         return Card(
           color: cardColor,
@@ -106,14 +107,14 @@ class ExamScreen extends StatelessWidget {
                           onDelete(exam);
                         }
                       },
-                      itemBuilder: (context) => const [
+                      itemBuilder: (context) => [
                         PopupMenuItem(
                           value: 'edit',
-                          child: Text('Edit'),
+                          child: Text(context.tr('Edit', 'Edit')),
                         ),
                         PopupMenuItem(
                           value: 'delete',
-                          child: Text('Delete'),
+                          child: Text(context.tr('Delete', 'Padam')),
                         ),
                       ],
                     ),

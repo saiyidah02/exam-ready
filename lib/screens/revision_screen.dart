@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 import '../models/revision_model.dart';
 import '../services/speech_service.dart';
@@ -22,8 +23,8 @@ class RevisionScreen extends StatelessWidget {
   Future<void> addTopic(BuildContext context) async {
   if (exams.isEmpty) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Please add an examination first'),
+      SnackBar(
+        content: Text(context.tr('Please add an examination first', 'Sila tambah peperiksaan dahulu')),
       ),
     );
     return;
@@ -36,7 +37,8 @@ class RevisionScreen extends StatelessWidget {
 
   bool dialogActive = true;
 
-  final topic = await showDialog<RevisionTopic>(
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final route = DialogRoute<RevisionTopic>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) {
@@ -44,7 +46,7 @@ class RevisionScreen extends StatelessWidget {
         builder: (context, setDialogState) {
           final colors = Theme.of(context).colorScheme;
           return AlertDialog(
-            title: const Text('Add Revision Topic'),
+            title: Text(context.tr('Add Revision Topic', 'Tambah Topik Ulang Kaji')),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -52,8 +54,8 @@ class RevisionScreen extends StatelessWidget {
                   DropdownButtonFormField<Exam>(
                     initialValue: selectedExam,
                     isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Select Subject',
+                    decoration: InputDecoration(
+                      labelText: context.tr('Select Subject', 'Pilih Subjek'),
                     ),
                     items: exams.map((exam) {
                       return DropdownMenuItem(
@@ -75,8 +77,8 @@ class RevisionScreen extends StatelessWidget {
                   TextField(
                     controller: topicController,
                     decoration: InputDecoration(
-                      labelText: 'Topic Name',
-                      hintText: 'Type or use microphone',
+                      labelText: context.tr('Topic Name', 'Nama Topik'),
+                      hintText: context.tr('Type or use microphone', 'Taip atau gunakan mikrofon'),
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         icon: Icon(
@@ -93,14 +95,15 @@ class RevisionScreen extends StatelessWidget {
                               await speech.initialize();
 
                           if (!dialogActive ||
-                              !dialogContext.mounted) {
+                              !dialogContext.mounted ||
+                              ModalRoute.of(dialogContext)?.isCurrent != true) {
                             return;
                           }
 
                           if (available) {
                             await speech.startListening(
                               (recognizedText) {
-                                if (dialogActive) {
+                                if (dialogActive && dialogContext.mounted) {
                                   topicController.text =
                                       recognizedText;
 
@@ -116,9 +119,9 @@ class RevisionScreen extends StatelessWidget {
                             ScaffoldMessenger.of(
                               dialogContext,
                             ).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                  'Speech recognition unavailable',
+                                  context.tr('Speech recognition unavailable', 'Pengecaman suara tidak tersedia'),
                                 ),
                               ),
                             );
@@ -140,8 +143,7 @@ class RevisionScreen extends StatelessWidget {
                       SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Tap the microphone to add '
-                          'a topic using your voice.',
+                          context.tr('Tap the microphone to add a topic using your voice.', 'Tekan mikrofon untuk menambah topik menggunakan suara.'),
                           style: TextStyle(
                             fontSize: 12,
                             color: colors.onSurfaceVariant,
@@ -159,7 +161,7 @@ class RevisionScreen extends StatelessWidget {
                   dialogActive = false;
                   Navigator.pop(dialogContext);
                 },
-                child: const Text('Cancel'),
+                child: Text(context.tr('Cancel', 'Batal')),
               ),
               FilledButton(
                 onPressed: () {
@@ -178,7 +180,7 @@ class RevisionScreen extends StatelessWidget {
                     ),
                   );
                 },
-                child: const Text('Add'),
+                child: Text(context.tr('Add', 'Tambah')),
               ),
             ],
           );
@@ -187,9 +189,20 @@ class RevisionScreen extends StatelessWidget {
     },
   );
 
+  final topic = await navigator.push(route);
+
+  // The route result arrives before its closing animation finishes.
+  // Ignore late speech results and keep the controller alive until
+  // the dialog has been removed from the overlay.
   dialogActive = false;
-  await speech.cancelListening();
-  topicController.dispose();
+  try {
+    await speech.cancelListening();
+  } catch (error) {
+    debugPrint('Unable to cancel speech recognition: $error');
+  } finally {
+    await route.completed;
+    topicController.dispose();
+  }
 
   if (topic != null && context.mounted) {
     onAdd(topic);
@@ -214,7 +227,7 @@ class RevisionScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'My Revision Plan',
+            context.tr('My Revision Plan', 'Rancangan Ulang Kaji Saya'),
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -223,7 +236,7 @@ class RevisionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'Track your examination preparation.',
+            context.tr('Track your examination preparation.', 'Pantau persediaan peperiksaan anda.'),
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
@@ -239,8 +252,8 @@ class RevisionScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Overall Revision Progress',
+                Text(
+                  context.tr('Overall Revision Progress', 'Kemajuan Keseluruhan Ulang Kaji'),
                   style: TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 12),
@@ -262,7 +275,7 @@ class RevisionScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  '$completed of ${topics.length} topics completed',
+                  context.tr('$completed of ${topics.length} topics completed', '$completed daripada ${topics.length} topik selesai'),
                   style: const TextStyle(color: Colors.white),
                 ),
               ],
@@ -277,7 +290,7 @@ class RevisionScreen extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => addTopic(context),
               icon: const Icon(Icons.add),
-              label: const Text('Add Revision Topic'),
+              label: Text(context.tr('Add Revision Topic', 'Tambah Topik Ulang Kaji')),
             ),
           ),
 
@@ -288,7 +301,7 @@ class RevisionScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(25),
                 child: Text(
-                  'No revision topics added yet.',
+                  context.tr('No revision topics added yet.', 'Tiada topik ulang kaji ditambah.'),
                   style: TextStyle(color: colors.onSurfaceVariant),
                 ),
               ),
@@ -339,7 +352,7 @@ class RevisionScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      '$subjectCompleted / ${subjectTopics.length} completed',
+                      context.tr('$subjectCompleted / ${subjectTopics.length} completed', '$subjectCompleted / ${subjectTopics.length} selesai'),
                     ),
                     const Divider(),
 

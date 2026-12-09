@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 import 'add_exam_screen.dart';
 import 'exam_screen.dart';
@@ -97,7 +98,7 @@ Future<void> saveChange(
     if (!mounted) return;
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Database error: $e')),
+      SnackBar(content: Text(context.tr('Database error: $e', 'Ralat pangkalan data: $e'))),
     );
   } finally {
     if (mounted) {
@@ -200,22 +201,21 @@ Future<void> deleteRevisionTopic(
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Delete Examination'),
+        title: Text(context.tr('Delete Examination', 'Padam Peperiksaan')),
         content: Text(
-          'Are you sure you want to delete '
-          '${exam.subjectCode}?',
+          context.tr('Are you sure you want to delete ${exam.subjectCode}?', 'Adakah anda pasti mahu memadam ${exam.subjectCode}?'),
         ),
         actions: [
           TextButton(
             onPressed: () =>
                 Navigator.pop(context, false),
-            child: const Text('Cancel'),
+            child: Text(context.tr('Cancel', 'Batal')),
           ),
           TextButton(
             onPressed: () =>
                 Navigator.pop(context, true),
-            child: const Text(
-              'Delete',
+            child: Text(
+              context.tr('Delete', 'Padam'),
               style: TextStyle(color: Colors.red),
             ),
           ),
@@ -289,7 +289,7 @@ Future<void> deleteRevisionTopic(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Hello, ${_profile?.firstName ?? 'Student'}!',
+            context.tr('Hello, ${_profile?.firstName ?? 'Student'}!', 'Hai, ${_profile?.firstName ?? 'Pelajar'}!'),
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.bold,
@@ -298,7 +298,7 @@ Future<void> deleteRevisionTopic(
           ),
           const SizedBox(height: 6),
           Text(
-            'Ready for your next examination?',
+            context.tr('Ready for your next examination?', 'Bersedia untuk peperiksaan seterusnya?'),
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 24),
@@ -321,8 +321,8 @@ Future<void> deleteRevisionTopic(
                   size: 32,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Upcoming Examination',
+                Text(
+                  context.tr('Upcoming Examination', 'Peperiksaan Akan Datang'),
                   style: TextStyle(
                     color: Colors.white70,
                   ),
@@ -330,7 +330,7 @@ Future<void> deleteRevisionTopic(
                 const SizedBox(height: 8),
                 Text(
                   nextExam == null
-                      ? 'No upcoming exam'
+                      ? context.tr('No upcoming exam', 'Tiada peperiksaan akan datang')
                       : nextExam.subjectCode,
                   style: const TextStyle(
                     color: Colors.white,
@@ -348,8 +348,8 @@ Future<void> deleteRevisionTopic(
                   const SizedBox(height: 16),
                   Text(
                     nextExam.daysLeft == 0
-                        ? 'Today!'
-                        : '${nextExam.daysLeft} days left',
+                        ? context.tr('Today!', 'Hari ini!')
+                        : context.tr('${nextExam.daysLeft} days left', '${nextExam.daysLeft} hari lagi'),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 30,
@@ -357,8 +357,8 @@ Future<void> deleteRevisionTopic(
                     ),
                   ),
                 ] else
-                  const Text(
-                    'Add your examination to get started.',
+                  Text(
+                    context.tr('Add your examination to get started.', 'Tambah peperiksaan anda untuk bermula.'),
                     style: TextStyle(
                       color: Colors.white70,
                     ),
@@ -375,7 +375,7 @@ Future<void> deleteRevisionTopic(
                 child: buildStatCard(
                   Icons.menu_book_rounded,
                   '${upcomingExams.length}',
-                  'Upcoming Exams',
+                  context.tr('Upcoming Exams', 'Peperiksaan Akan Datang'),
                 ),
               ),
               const SizedBox(width: 12),
@@ -383,7 +383,7 @@ Future<void> deleteRevisionTopic(
                 child: buildStatCard(
                 Icons.checklist_rounded,
                '$revisionProgress%',
-               'Revision Progress',
+               context.tr('Revision Progress', 'Kemajuan Ulang Kaji'),
 ),
               ),
             ],
@@ -396,7 +396,7 @@ Future<void> deleteRevisionTopic(
                 MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'My Examinations',
+                context.tr('My Examinations', 'Peperiksaan Saya'),
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
@@ -409,7 +409,7 @@ Future<void> deleteRevisionTopic(
                     _selectedIndex = 1;
                   });
                 },
-                child: const Text('View All'),
+                child: Text(context.tr('View All', 'Lihat Semua')),
               ),
             ],
           ),
@@ -424,7 +424,7 @@ Future<void> deleteRevisionTopic(
                 color: cardColor,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.event_note_outlined,
@@ -432,7 +432,7 @@ Future<void> deleteRevisionTopic(
                     color: Color(0xFF8AA8B9),
                   ),
                   SizedBox(height: 12),
-                  Text('No examinations added'),
+                  Text(context.tr('No examinations added', 'Tiada peperiksaan ditambah')),
                 ],
               ),
             )
@@ -461,10 +461,10 @@ Future<void> deleteRevisionTopic(
                   ),
                   trailing: Text(
                     exam.daysLeft < 0
-                        ? 'Completed'
+                        ? context.tr('Completed', 'Selesai')
                         : exam.daysLeft == 0
-                            ? 'Today'
-                            : '${exam.daysLeft} days',
+                            ? context.tr('Today', 'Hari ini')
+                            : context.tr('${exam.daysLeft} days', '${exam.daysLeft} hari'),
                     style: TextStyle(color: colors.onSurfaceVariant),
                   ),
                   onTap: () => editExam(exam),
@@ -480,7 +480,7 @@ Future<void> deleteRevisionTopic(
             child: FilledButton.icon(
               onPressed: addExam,
               icon: const Icon(Icons.add),
-              label: const Text('Add Examination'),
+              label: Text(context.tr('Add Examination', 'Tambah Peperiksaan')),
               style: FilledButton.styleFrom(
                 backgroundColor: const Color(0xFF244E68),
               ),
@@ -508,7 +508,8 @@ Future<void> deleteRevisionTopic(
   onDelete: deleteRevisionTopic,
 ),
       ReminderScreen(
-      exams: _exams,
+        exams: _exams,
+        topics: _revisionTopics,
       ),
 
       ProfileScreen(
@@ -521,10 +522,10 @@ Future<void> deleteRevisionTopic(
 
     final titles = [
       'ExamReady',
-      'Examination Schedule',
-      'Revision Checklist',
-      'Study Reminders',
-      'My Profile',
+      context.tr('Examination Schedule', 'Jadual Peperiksaan'),
+      context.tr('Revision Checklist', 'Senarai Ulang Kaji'),
+      context.tr('Study Reminders', 'Peringatan Belajar'),
+      context.tr('My Profile', 'Profil Saya'),
     ];
 
     return Scaffold(
@@ -555,7 +556,7 @@ Future<void> deleteRevisionTopic(
     : _databaseError != null
         ? Center(
             child: Text(
-              'Unable to load database: $_databaseError',
+              context.tr('Unable to load database: $_databaseError', 'Gagal memuatkan pangkalan data: $_databaseError'),
             ),
           )
         : pages[_selectedIndex],
@@ -576,28 +577,28 @@ Future<void> deleteRevisionTopic(
             _selectedIndex = index;
           });
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
             selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            label: context.tr('Home', 'Utama'),
           ),
           NavigationDestination(
             icon: Icon(Icons.calendar_month),
-            label: 'Exams',
+            label: context.tr('Exams', 'Peperiksaan'),
           ),
           NavigationDestination(
             icon: Icon(Icons.checklist),
-            label: 'Revision',
+            label: context.tr('Revision', 'Ulang Kaji'),
           ),
           NavigationDestination(
             icon: Icon(Icons.notifications_outlined),
-            label: 'Reminders',
+            label: context.tr('Reminders', 'Peringatan'),
           ),
           NavigationDestination(
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person),
-              label: 'Profile',
+              label: context.tr('Profile', 'Profil'),
        ),
         ],
       ),

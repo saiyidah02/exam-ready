@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../models/profile_model.dart';
 import 'profile_setup_screen.dart';
 import '../services/settings_service.dart';
+import '../services/localization_service.dart';
 
 class ProfileScreen extends StatelessWidget {
   final StudentProfile? profile;
@@ -150,7 +151,7 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
 
                 Text(
-                  profile?.name ?? 'Student',
+                  profile?.name ?? context.tr('Student', 'Pelajar'),
 
                   textAlign: TextAlign.center,
 
@@ -165,7 +166,7 @@ class ProfileScreen extends StatelessWidget {
 
                 Text(
                   profile?.programme ??
-                      'Complete your profile',
+                      context.tr('Complete your profile', 'Lengkapkan profil anda'),
 
                   textAlign: TextAlign.center,
 
@@ -195,8 +196,8 @@ class ProfileScreen extends StatelessWidget {
 
                   label: Text(
                     profile == null
-                        ? 'Create Profile'
-                        : 'Edit Profile',
+                        ? context.tr('Create Profile', 'Cipta Profil')
+                        : context.tr('Edit Profile', 'Edit Profil'),
                   ),
 
                   style: OutlinedButton.styleFrom(
@@ -220,7 +221,7 @@ class ProfileScreen extends StatelessWidget {
                   context,
                   Icons.calendar_month,
                   '$totalExams',
-                  'Total Exams',
+                  context.tr('Total Exams', 'Jumlah Peperiksaan'),
                 ),
               ),
 
@@ -231,7 +232,7 @@ class ProfileScreen extends StatelessWidget {
                   context,
                   Icons.task_alt,
                   '$revisionProgress%',
-                  'Revision Progress',
+                  context.tr('Revision Progress', 'Kemajuan Ulang Kaji'),
                 ),
               ),
             ],
@@ -239,8 +240,8 @@ class ProfileScreen extends StatelessWidget {
 
           const SizedBox(height: 28),
 
-          const Text(
-            'Academic Information',
+          Text(
+            context.tr('Academic Information', 'Maklumat Akademik'),
 
             style: TextStyle(
               fontSize: 20,
@@ -262,8 +263,8 @@ class ProfileScreen extends StatelessWidget {
                 informationTile(
                   context,
                   Icons.person_outline,
-                  'Full Name',
-                  profile?.name ?? 'Not set',
+                  context.tr('Full Name', 'Nama Penuh'),
+                  profile?.name ?? context.tr('Not set', 'Belum ditetapkan'),
                 ),
 
                 const Divider(height: 1),
@@ -271,8 +272,8 @@ class ProfileScreen extends StatelessWidget {
                 informationTile(
                   context,
                   Icons.badge_outlined,
-                  'Student ID',
-                  profile?.studentId ?? 'Not set',
+                  context.tr('Student ID', 'ID Pelajar'),
+                  profile?.studentId ?? context.tr('Not set', 'Belum ditetapkan'),
                 ),
 
                 const Divider(height: 1),
@@ -280,8 +281,8 @@ class ProfileScreen extends StatelessWidget {
                 informationTile(
                   context,
                   Icons.school_outlined,
-                  'Programme',
-                  profile?.programme ?? 'Not set',
+                  context.tr('Programme', 'Program'),
+                  profile?.programme ?? context.tr('Not set', 'Belum ditetapkan'),
                 ),
 
                 const Divider(height: 1),
@@ -289,56 +290,96 @@ class ProfileScreen extends StatelessWidget {
                 informationTile(
                   context,
                   Icons.menu_book_outlined,
-                  'Semester',
-                  profile?.semester ?? 'Not set',
+                  context.tr('Semester', 'Semester'),
+                  profile?.semester ?? context.tr('Not set', 'Belum ditetapkan'),
                 ),
               ],
             ),
           ),
 
           const SizedBox(height: 24),
+          Text(
+            context.tr('Settings', 'Tetapan'),
+            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 12),
+          Card(
+            child: Column(
+              children: [
+                ValueListenableBuilder<bool>(
+                  valueListenable: SettingsService.instance.darkMode,
+                  builder: (context, isDark, child) => SwitchListTile(
+                    secondary: Icon(isDark ? Icons.dark_mode : Icons.light_mode_outlined),
+                    title: Text(context.tr('Dark Mode', 'Mod Gelap')),
+                    subtitle: Text(context.tr('Change app appearance', 'Tukar tema aplikasi')),
+                    value: isDark,
+                    onChanged: (value) async {
+                      await SettingsService.instance.saveDarkMode(value);
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ValueListenableBuilder<String>(
+                  valueListenable: SettingsService.instance.language,
+                  builder: (context, language, child) => ListTile(
+                    leading: const Icon(Icons.language),
+                    title: Text(context.tr('Language', 'Bahasa')),
+                    subtitle: Text(language == 'ms' ? 'Bahasa Melayu' : 'English'),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: () async {
+                      final selected = await showDialog<String>(
+                        context: context,
+                        builder: (dialogContext) => SimpleDialog(
+                          title: Text(dialogContext.tr('Select Language', 'Pilih Bahasa')),
+                          children: [
+                            SimpleDialogOption(
+                              onPressed: () => Navigator.pop(dialogContext, 'en'),
+                              child: Text(language == 'en' ? '✓ English' : 'English'),
+                            ),
+                            SimpleDialogOption(
+                              onPressed: () => Navigator.pop(dialogContext, 'ms'),
+                              child: Text(language == 'ms' ? '✓ Bahasa Melayu' : 'Bahasa Melayu'),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (selected != null) {
+                        await SettingsService.instance.saveLanguage(selected);
+                      }
+                    },
+                  ),
+                ),
+                const Divider(height: 1),
+                ListTile(
+                  leading: const Icon(Icons.info_outline),
+                  title: Text(context.tr('About ExamReady', 'Tentang ExamReady')),
+                  subtitle: Text(context.tr('Version 1.0.0', 'Versi 1.0.0')),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
+                      title: const Text('ExamReady'),
+                      content: Text(dialogContext.tr(
+                        'Version 1.0.0\n\nA mobile application for managing examination schedules, revision topics and study reminders. Developed using Flutter and Dart.',
+                        'Versi 1.0.0\n\nAplikasi mudah alih untuk mengurus jadual peperiksaan, topik ulang kaji dan peringatan belajar. Dibangunkan menggunakan Flutter dan Dart.',
+                      )),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text(dialogContext.tr('Close', 'Tutup')),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
           const SizedBox(height: 24),
-
-const Text(
-  'Settings',
-  style: TextStyle(
-    fontSize: 20,
-    fontWeight: FontWeight.bold,
-  ),
-),
-
-const SizedBox(height: 12),
-
-Card(
-  child: ValueListenableBuilder<bool>(
-    valueListenable:
-        SettingsService.instance.darkMode,
-    builder: (context, isDark, child) {
-      return SwitchListTile(
-        secondary: Icon(
-          isDark
-              ? Icons.dark_mode
-              : Icons.light_mode_outlined,
-        ),
-        title: const Text('Dark Mode'),
-        subtitle: const Text(
-          'Change app appearance',
-        ),
-        value: isDark,
-        onChanged: (value) async {
-          await SettingsService.instance
-              .saveDarkMode(value);
-        },
-      );
-    },
-  ),
-),
-
-const SizedBox(height: 24),
 
           Center(
             child: Text(
-              'ExamReady • Version 1.0.0',
+              context.tr('ExamReady • Version 1.0.0', 'ExamReady • Versi 1.0.0'),
               style: TextStyle(
                 color: Theme.of(context).colorScheme.onSurfaceVariant,
                 fontSize: 12,

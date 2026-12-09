@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
+import '../services/localization_service.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../models/exam_model.dart';
+import '../models/revision_model.dart';
 import '../services/notification_service.dart';
 
 class ReminderScreen extends StatefulWidget {
   final List<Exam> exams;
+  final List<RevisionTopic> topics;
 
   const ReminderScreen({
     super.key,
     required this.exams,
+    required this.topics,
   });
 
   @override
@@ -54,18 +58,19 @@ result.sort((a, b) {
       if (!mounted) return;
 
       setState(() => isLoading = false);
-      showMessage('Error: $e');
+      if (!mounted) return;
+       showMessage(context.tr('Error: $e', 'Ralat: $e'));
     }
   }
    String formatReminderDate(String? payload) {
   if (payload == null || payload.isEmpty) {
-    return 'Date not available';
+    return context.tr('Date not available', 'Tarikh tidak tersedia');
   }
 
   final date = DateTime.tryParse(payload);
 
   if (date == null) {
-    return 'Date not available';
+    return context.tr('Date not available', 'Tarikh tidak tersedia');
   }
 
   return '${date.day}/${date.month}/${date.year}';
@@ -73,13 +78,13 @@ result.sort((a, b) {
 
 String formatReminderTime(String? payload) {
   if (payload == null || payload.isEmpty) {
-    return 'Time not available';
+    return context.tr('Time not available', 'Masa tidak tersedia');
   }
 
   final date = DateTime.tryParse(payload);
 
   if (date == null) {
-    return 'Time not available';
+    return context.tr('Time not available', 'Masa tidak tersedia');
   }
 
   return TimeOfDay.fromDateTime(date).format(context);
@@ -95,13 +100,13 @@ String formatReminderTime(String? payload) {
 
   Future<void> addReminder() async {
     if (widget.exams.isEmpty) {
-      showMessage('Please add an examination first');
+      showMessage(context.tr('Please add an examination first', 'Sila tambah peperiksaan dahulu'));
       return;
     }
 
     Exam selectedExam = widget.exams.first;
 
-    String topic = '';
+    RevisionTopic? selectedTopic;
 
     DateTime? selectedDate;
     TimeOfDay? selectedTime;
@@ -111,8 +116,11 @@ String formatReminderTime(String? payload) {
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (context, setDialogState) {
+            final availableTopics = widget.topics
+                .where((topic) => topic.exam.id == selectedExam.id)
+                .toList();
             return AlertDialog(
-              title: const Text('Add Study Reminder'),
+              title: Text(context.tr('Add Study Reminder', 'Tambah Peringatan Belajar')),
               content: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -120,8 +128,8 @@ String formatReminderTime(String? payload) {
                     DropdownButtonFormField<Exam>(
                       initialValue: selectedExam,
                       isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Select Subject',
+                      decoration: InputDecoration(
+                        labelText: context.tr('Select Subject', 'Pilih Subjek'),
                       ),
                       items: widget.exams.map((exam) {
                         return DropdownMenuItem(
@@ -133,6 +141,7 @@ String formatReminderTime(String? payload) {
                         if (value != null) {
                           setDialogState(() {
                             selectedExam = value;
+                            selectedTopic = null;
                           });
                         }
                       },
@@ -140,15 +149,42 @@ String formatReminderTime(String? payload) {
 
                     const SizedBox(height: 16),
 
-                    TextField(
-                      onChanged: (value) {
-                        topic = value;
-                      },
-                      decoration: const InputDecoration(
-                        labelText: 'Revision Topic',
+                    DropdownButtonFormField<RevisionTopic>(
+                      key: ValueKey(selectedExam.id),
+                      initialValue: selectedTopic,
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: context.tr('Select Revision Topic', 'Pilih Topik Ulang Kaji'),
                         border: OutlineInputBorder(),
                       ),
+                      hint: Text(context.tr('Select Topic', 'Pilih Topik')),
+                      items: availableTopics.map((topic) {
+                        return DropdownMenuItem<RevisionTopic>(
+                          value: topic,
+                          child: Text(
+                            topic.topicName,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        );
+                      }).toList(),
+                      onChanged: availableTopics.isEmpty
+                          ? null
+                          : (value) {
+                              setDialogState(() {
+                                selectedTopic = value;
+                              });
+                            },
                     ),
+                    if (availableTopics.isEmpty) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        context.tr('No revision topics available. Please add a revision topic first.', 'Tiada topik ulang kaji. Sila tambah topik dahulu.'),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
 
                     const SizedBox(height: 16),
 
@@ -158,7 +194,7 @@ String formatReminderTime(String? payload) {
                       ),
                       title: Text(
                         selectedDate == null
-                            ? 'Select Date'
+                            ? context.tr('Select Date', 'Pilih Tarikh')
                             : '${selectedDate!.day}/'
                               '${selectedDate!.month}/'
                               '${selectedDate!.year}',
@@ -187,7 +223,7 @@ String formatReminderTime(String? payload) {
                       ),
                       title: Text(
                         selectedTime == null
-                            ? 'Select Time'
+                            ? context.tr('Select Time', 'Pilih Masa')
                             : selectedTime!.format(context),
                       ),
                       onTap: () async {
@@ -213,22 +249,17 @@ String formatReminderTime(String? payload) {
                   onPressed: () {
                     Navigator.pop(dialogContext, false);
                   },
-                  child: const Text('Cancel'),
+                  child: Text(context.tr('Cancel', 'Batal')),
                 ),
                 FilledButton(
-                  onPressed: () {
-                    if (topic.trim().isEmpty ||
-                        selectedDate == null ||
-                        selectedTime == null) {
-                      showMessage(
-                        'Please complete all fields',
-                      );
-                      return;
-                    }
-
-                    Navigator.pop(dialogContext, true);
-                  },
-                  child: const Text('Schedule'),
+                  onPressed: selectedTopic == null ||
+                          !availableTopics.contains(selectedTopic) ||
+                          selectedDate == null || selectedTime == null
+                      ? null
+                      : () {
+                          Navigator.pop(dialogContext, true);
+                        },
+                  child: Text(context.tr('Schedule', 'Jadualkan')),
                 ),
               ],
             );
@@ -237,7 +268,8 @@ String formatReminderTime(String? payload) {
       },
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || selectedTopic == null ||
+        selectedDate == null || selectedTime == null) return;
 
     final scheduledDate = DateTime(
       selectedDate!.year,
@@ -248,7 +280,7 @@ String formatReminderTime(String? payload) {
     );
 
     if (!scheduledDate.isAfter(DateTime.now())) {
-      showMessage('Please select a future time');
+      showMessage(context.tr('Please select a future time', 'Sila pilih masa akan datang'));
       return;
     }
 
@@ -264,15 +296,18 @@ String formatReminderTime(String? payload) {
       await service.scheduleNotification(
         id: id,
         subject: selectedExam.subjectCode,
-        topic: topic.trim(),
+        topic: selectedTopic!.topicName.trim(),
         dateTime: scheduledDate,
+         language: Localizations.localeOf(context).languageCode,
       );
 
       await loadReminders();
 
-      showMessage('Study reminder scheduled!');
+      if (!mounted) return;
+       showMessage(context.tr('Study reminder scheduled!', 'Peringatan belajar telah dijadualkan!'));
     } catch (e) {
-      showMessage('Unable to schedule: $e');
+      if (!mounted) return;
+       showMessage(context.tr('Unable to schedule: $e', 'Gagal menjadualkan: $e'));
     }
   }
 
@@ -280,23 +315,23 @@ String formatReminderTime(String? payload) {
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (context) => AlertDialog(
-      title: const Text('Cancel Reminder'),
-      content: const Text(
-        'Are you sure you want to cancel this study reminder?',
+      title: Text(context.tr('Cancel Reminder', 'Batalkan Peringatan')),
+      content: Text(
+        context.tr('Are you sure you want to cancel this study reminder?', 'Adakah anda pasti mahu membatalkan peringatan belajar ini?'),
       ),
       actions: [
         TextButton(
           onPressed: () {
             Navigator.pop(context, false);
           },
-          child: const Text('Keep'),
+          child: Text(context.tr('Keep', 'Kekalkan')),
         ),
         TextButton(
           onPressed: () {
             Navigator.pop(context, true);
           },
-          child: const Text(
-            'Cancel Reminder',
+          child: Text(
+            context.tr('Cancel Reminder', 'Batalkan Peringatan'),
             style: TextStyle(color: Colors.red),
           ),
         ),
@@ -310,9 +345,11 @@ String formatReminderTime(String? payload) {
     await service.cancelNotification(id);
     await loadReminders();
 
-    showMessage('Reminder cancelled successfully');
+    if (!mounted) return;
+     showMessage(context.tr('Reminder cancelled successfully', 'Peringatan berjaya dibatalkan'));
   } catch (e) {
-    showMessage('Error: $e');
+    if (!mounted) return;
+       showMessage(context.tr('Error: $e', 'Ralat: $e'));
   }
 }
 
@@ -337,7 +374,7 @@ String formatReminderTime(String? payload) {
         padding: const EdgeInsets.all(20),
         children: [
           Text(
-            'Never Miss a Revision',
+            context.tr('Never Miss a Revision', 'Jangan Terlepas Ulang Kaji'),
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -348,7 +385,7 @@ String formatReminderTime(String? payload) {
           const SizedBox(height: 8),
 
           Text(
-            'Plan your study sessions and stay on track.',
+            context.tr('Plan your study sessions and stay on track.', 'Rancang sesi belajar dan kekal fokus.'),
             style: TextStyle(color: secondaryTextColor),
           ),
 
@@ -369,8 +406,8 @@ String formatReminderTime(String? payload) {
                   color: Colors.white,
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'Upcoming Reminders',
+                Text(
+                  context.tr('Upcoming Reminders', 'Peringatan Akan Datang'),
                   style: TextStyle(color: Colors.white70),
                 ),
                 Text(
@@ -381,8 +418,8 @@ String formatReminderTime(String? payload) {
                     color: Colors.white,
                   ),
                 ),
-                const Text(
-                  'Keep preparing for your exams!',
+                Text(
+                  context.tr('Keep preparing for your exams!', 'Teruskan persediaan peperiksaan anda!'),
                   style: TextStyle(color: Colors.white),
                 ),
               ],
@@ -394,13 +431,13 @@ String formatReminderTime(String? payload) {
           FilledButton.icon(
             onPressed: addReminder,
             icon: const Icon(Icons.add),
-            label: const Text('Add Study Reminder'),
+            label: Text(context.tr('Add Study Reminder', 'Tambah Peringatan Belajar')),
           ),
 
           const SizedBox(height: 24),
 
           Text(
-            'Scheduled Reminders',
+            context.tr('Scheduled Reminders', 'Peringatan Berjadual'),
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
@@ -415,7 +452,7 @@ String formatReminderTime(String? payload) {
               padding: const EdgeInsets.all(24),
               child: Center(
                 child: Text(
-                  'No study reminders yet.',
+                  context.tr('No study reminders yet.', 'Tiada peringatan belajar lagi.'),
                   style: TextStyle(color: secondaryTextColor),
                 ),
               ),
@@ -451,7 +488,7 @@ String formatReminderTime(String? payload) {
                       CrossAxisAlignment.start,
                   children: [
                     Text(
-                      reminder.title ?? 'Study Reminder',
+                      reminder.title ?? context.tr('Study Reminder', 'Peringatan Belajar'),
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -525,7 +562,7 @@ String formatReminderTime(String? payload) {
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              'Scheduled',
+              context.tr('Scheduled', 'Dijadualkan'),
               style: TextStyle(
                 color: isDark ? const Color(0xFFA7E4BE) : const Color(0xFF237A43),
                 fontSize: 12,

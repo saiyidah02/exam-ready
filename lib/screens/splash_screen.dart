@@ -52,17 +52,17 @@ Future<void> checkProfile() async {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: Color(0xFF244E68),
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.school_rounded,
-              size: 100,
-              color: Colors.white,
-            ),
+            Image.asset(
+           'assets/images/examready_logo.png',
+            width: 120,
+            height: 120,
+),
             SizedBox(height: 20),
             Text(
               'ExamReady',

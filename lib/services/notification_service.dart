@@ -87,6 +87,7 @@ class NotificationService {
     required String subject,
     required String topic,
     required DateTime dateTime,
+    String language = 'en',
   }) async {
     await initialize();
     await requestPermissions();
@@ -104,7 +105,9 @@ class NotificationService {
 
     await _plugin.zonedSchedule(
       id: id,
-      title: 'Time to revise $subject!',
+      title: language == 'ms'
+           ? 'Masa untuk ulang kaji $subject!'
+           : 'Time to revise $subject!',
       body: topic,
         payload: dateTime.toIso8601String(),
       scheduledDate: tz.TZDateTime.from(

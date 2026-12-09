@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 
 class AddExamScreen extends StatefulWidget {
@@ -70,8 +71,8 @@ void initState() {
 
     if (selectedDate == null || selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please select exam date and time'),
+        SnackBar(
+          content: Text(context.tr('Please select exam date and time', 'Sila pilih tarikh dan masa peperiksaan')),
         ),
       );
       return;
@@ -115,14 +116,14 @@ void initState() {
         labelText: label,
         prefixIcon: Icon(icon),
         filled: true,
-        fillColor: Colors.white,
+        fillColor: Theme.of(context).cardTheme.color,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(15),
         ),
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
-          return 'Please enter $label';
+          return context.tr('Please enter $label', 'Sila masukkan $label');
         }
         return null;
       },
@@ -135,8 +136,8 @@ void initState() {
       appBar: AppBar(
         title: Text(
   widget.existingExam == null
-      ? 'Add Examination'
-      : 'Edit Examination',
+      ? context.tr('Add Examination', 'Tambah Peperiksaan')
+      : context.tr('Edit Examination', 'Edit Peperiksaan'),
       ),
       ),
       body: SingleChildScrollView(
@@ -146,23 +147,23 @@ void initState() {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Plan Your Examination',
+              Text(
+                context.tr('Plan Your Examination', 'Rancang Peperiksaan Anda'),
                 style: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF17324D),
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
               const SizedBox(height: 8),
-              const Text(
-                'Enter your examination details below.',
-                style: TextStyle(color: Colors.grey),
+              Text(
+                context.tr('Enter your examination details below.', 'Masukkan maklumat peperiksaan anda di bawah.'),
+                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 25),
 
               buildInput(
-                'Subject Code',
+                context.tr('Subject Code', 'Kod Subjek'),
                 Icons.book_outlined,
                 _codeController,
               ),
@@ -170,7 +171,7 @@ void initState() {
               const SizedBox(height: 16),
 
               buildInput(
-                'Subject Name',
+                context.tr('Subject Name', 'Nama Subjek'),
                 Icons.school_outlined,
                 _nameController,
               ),
@@ -178,7 +179,7 @@ void initState() {
               const SizedBox(height: 16),
 
               buildInput(
-                'Examination Venue',
+                context.tr('Examination Venue', 'Tempat Peperiksaan'),
                 Icons.location_on_outlined,
                 _venueController,
               ),
@@ -186,12 +187,12 @@ void initState() {
               const SizedBox(height: 16),
 
               Card(
-                color: Colors.white,
+                color: Theme.of(context).cardTheme.color,
                 child: ListTile(
                   leading: const Icon(Icons.calendar_month),
                   title: Text(
                     selectedDate == null
-                        ? 'Select Examination Date'
+                        ? context.tr('Select Examination Date', 'Pilih Tarikh Peperiksaan')
                         : '${selectedDate!.day}/'
                           '${selectedDate!.month}/'
                           '${selectedDate!.year}',
@@ -204,12 +205,12 @@ void initState() {
               const SizedBox(height: 8),
 
               Card(
-                color: Colors.white,
+                color: Theme.of(context).cardTheme.color,
                 child: ListTile(
                   leading: const Icon(Icons.access_time),
                   title: Text(
                     selectedTime == null
-                        ? 'Select Examination Time'
+                        ? context.tr('Select Examination Time', 'Pilih Masa Peperiksaan')
                         : selectedTime!.format(context),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios),
@@ -225,7 +226,7 @@ void initState() {
                 child: FilledButton.icon(
                   onPressed: saveExam,
                   icon: const Icon(Icons.save_outlined),
-                  label: const Text('Save Examination'),
+                  label: Text(context.tr('Save Examination', 'Simpan Peperiksaan')),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF244E68),
                   ),
