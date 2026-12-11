@@ -22,10 +22,7 @@ class RevisionTopic {
     };
   }
 
-  factory RevisionTopic.fromMap(
-    Map<String, dynamic> map,
-    Exam exam,
-  ) {
+  factory RevisionTopic.fromMap(Map<String, dynamic> map, Exam exam) {
     return RevisionTopic(
       id: map['id'] as int,
       exam: exam,

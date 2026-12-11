@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 import '../models/revision_model.dart';
@@ -8,6 +9,7 @@ class RevisionScreen extends StatelessWidget {
   final List<Exam> exams;
   final List<RevisionTopic> topics;
   final ValueChanged<RevisionTopic> onAdd;
+  final ValueChanged<RevisionTopic> onEdit;
   final ValueChanged<RevisionTopic> onToggle;
   final ValueChanged<RevisionTopic> onDelete;
 
@@ -16,210 +18,284 @@ class RevisionScreen extends StatelessWidget {
     required this.exams,
     required this.topics,
     required this.onAdd,
+    required this.onEdit,
     required this.onToggle,
     required this.onDelete,
   });
 
-  Future<void> addTopic(BuildContext context) async {
-  if (exams.isEmpty) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.tr('Please add an examination first', 'Sila tambah peperiksaan dahulu')),
-      ),
+  Future<void> addTopic(
+    BuildContext context, {
+    RevisionTopic? existingTopic,
+  }) async {
+    if (exams.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'Please add an examination first',
+              'Sila tambah peperiksaan dahulu',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
+    Exam selectedExam = existingTopic?.exam ?? exams.first;
+
+    final topicController = TextEditingController(
+      text: existingTopic?.topicName,
     );
-    return;
-  }
+    final formKey = GlobalKey<FormState>();
+    final speech = SpeechService.instance;
 
-  Exam selectedExam = exams.first;
+    bool dialogActive = true;
 
-  final topicController = TextEditingController();
-  final speech = SpeechService.instance;
-
-  bool dialogActive = true;
-
-  final navigator = Navigator.of(context, rootNavigator: true);
-  final route = DialogRoute<RevisionTopic>(
-    context: context,
-    barrierDismissible: false,
-    builder: (dialogContext) {
-      return StatefulBuilder(
-        builder: (context, setDialogState) {
-          final colors = Theme.of(context).colorScheme;
-          return AlertDialog(
-            title: Text(context.tr('Add Revision Topic', 'Tambah Topik Ulang Kaji')),
-            content: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DropdownButtonFormField<Exam>(
-                    initialValue: selectedExam,
-                    isExpanded: true,
-                    decoration: InputDecoration(
-                      labelText: context.tr('Select Subject', 'Pilih Subjek'),
-                    ),
-                    items: exams.map((exam) {
-                      return DropdownMenuItem(
-                        value: exam,
-                        child: Text(exam.subjectCode),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      if (value != null) {
-                        setDialogState(() {
-                          selectedExam = value;
-                        });
-                      }
-                    },
-                  ),
-
-                  const SizedBox(height: 16),
-
-                  TextField(
-                    controller: topicController,
-                    decoration: InputDecoration(
-                      labelText: context.tr('Topic Name', 'Nama Topik'),
-                      hintText: context.tr('Type or use microphone', 'Taip atau gunakan mikrofon'),
-                      border: const OutlineInputBorder(),
-                      suffixIcon: IconButton(
-                        icon: Icon(
-                          Icons.mic_rounded,
-                          color: colors.primary,
+    final navigator = Navigator.of(context, rootNavigator: true);
+    final route = DialogRoute<RevisionTopic>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            final colors = Theme.of(context).colorScheme;
+            return AlertDialog(
+              title: Text(
+                existingTopic == null
+                    ? context.tr(
+                        'Add Revision Topic',
+                        'Tambah Topik Ulang Kaji',
+                      )
+                    : context.tr(
+                        'Edit Revision Topic',
+                        'Edit Topik Ulang Kaji',
+                      ),
+              ),
+              content: SingleChildScrollView(
+                child: Form(
+                  key: formKey,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      DropdownButtonFormField<Exam>(
+                        initialValue: selectedExam,
+                        isExpanded: true,
+                        decoration: InputDecoration(
+                          labelText: context.tr(
+                            'Select Subject',
+                            'Pilih Subjek',
+                          ),
                         ),
-                        onPressed: () async {
-                          if (speech.isListening) {
-                            await speech.stopListening();
-                            return;
-                          }
-
-                          final available =
-                              await speech.initialize();
-
-                          if (!dialogActive ||
-                              !dialogContext.mounted ||
-                              ModalRoute.of(dialogContext)?.isCurrent != true) {
-                            return;
-                          }
-
-                          if (available) {
-                            await speech.startListening(
-                              (recognizedText) {
-                                if (dialogActive && dialogContext.mounted) {
-                                  topicController.text =
-                                      recognizedText;
-
-                                  topicController.selection =
-                                      TextSelection.collapsed(
-                                    offset:
-                                        recognizedText.length,
-                                  );
+                        items: exams.map((exam) {
+                          return DropdownMenuItem(
+                            value: exam,
+                            child: Text(exam.subjectCode),
+                          );
+                        }).toList(),
+                        onChanged: existingTopic != null
+                            ? null
+                            : (value) {
+                                if (value != null) {
+                                  setDialogState(() {
+                                    selectedExam = value;
+                                  });
                                 }
                               },
-                            );
-                          } else {
-                            ScaffoldMessenger.of(
-                              dialogContext,
-                            ).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  context.tr('Speech recognition unavailable', 'Pengecaman suara tidak tersedia'),
-                                ),
-                              ),
+                      ),
+
+                      const SizedBox(height: 16),
+
+                      TextFormField(
+                        controller: topicController,
+                        validator: (value) {
+                          final name = value?.trim().toLowerCase() ?? '';
+                          if (name.isEmpty) {
+                            return context.tr(
+                              'Please enter a topic name',
+                              'Sila masukkan nama topik',
                             );
                           }
+                          if (topics.any(
+                            (t) =>
+                                t.id != existingTopic?.id &&
+                                t.exam.id == selectedExam.id &&
+                                t.topicName.trim().toLowerCase() == name,
+                          )) {
+                            return context.tr(
+                              'This topic already exists',
+                              'Topik ini sudah wujud',
+                            );
+                          }
+                          return null;
                         },
-                      ),
-                    ),
-                  ),
+                        decoration: InputDecoration(
+                          labelText: context.tr('Topic Name', 'Nama Topik'),
+                          hintText: context.tr(
+                            'Type or use microphone',
+                            'Taip atau gunakan mikrofon',
+                          ),
+                          border: const OutlineInputBorder(),
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              Icons.mic_rounded,
+                              color: colors.primary,
+                            ),
+                            onPressed: () async {
+                              try {
+                                if (speech.isListening) {
+                                  await speech.stopListening();
+                                  return;
+                                }
 
-                  const SizedBox(height: 12),
+                                final available = await speech.initialize();
 
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.info_outline,
-                        size: 18,
-                        color: colors.onSurfaceVariant,
-                      ),
-                      SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          context.tr('Tap the microphone to add a topic using your voice.', 'Tekan mikrofon untuk menambah topik menggunakan suara.'),
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colors.onSurfaceVariant,
+                                if (!dialogActive ||
+                                    !dialogContext.mounted ||
+                                    ModalRoute.of(dialogContext)?.isCurrent !=
+                                        true) {
+                                  return;
+                                }
+
+                                if (available) {
+                                  await speech.startListening((recognizedText) {
+                                    if (dialogActive && dialogContext.mounted) {
+                                      topicController.text = recognizedText;
+
+                                      topicController.selection =
+                                          TextSelection.collapsed(
+                                            offset: recognizedText.length,
+                                          );
+                                    }
+                                  });
+                                } else {
+                                  ScaffoldMessenger.of(dialogContext)
+                                      .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            context.tr(
+                                              'Speech recognition unavailable',
+                                              'Pengecaman suara tidak tersedia',
+                                            ),
+                                          ),
+                                        ),
+                                      );
+                                }
+                              } catch (_) {
+                                if (!dialogActive || !context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      context.tr(
+                                        'Voice input failed. Try again or type the topic.',
+                                        'Input suara gagal. Cuba lagi atau taip topik.',
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }
+                            },
                           ),
                         ),
                       ),
+
+                      const SizedBox(height: 12),
+
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.info_outline,
+                            size: 18,
+                            color: colors.onSurfaceVariant,
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              context.tr(
+                                'Tap the microphone to enter a topic using your voice.',
+                                'Tekan mikrofon untuk memasukkan topik menggunakan suara.',
+                              ),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ],
                   ),
-                ],
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () {
-                  dialogActive = false;
-                  Navigator.pop(dialogContext);
-                },
-                child: Text(context.tr('Cancel', 'Batal')),
-              ),
-              FilledButton(
-                onPressed: () {
-                  if (topicController.text.trim().isEmpty) {
-                    return;
-                  }
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    dialogActive = false;
+                    Navigator.pop(dialogContext);
+                  },
+                  child: Text(context.tr('Cancel', 'Batal')),
+                ),
+                FilledButton(
+                  onPressed: () {
+                    if (formKey.currentState?.validate() != true) {
+                      return;
+                    }
 
-                  dialogActive = false;
+                    dialogActive = false;
 
-                  Navigator.pop(
-                    dialogContext,
-                    RevisionTopic(
-                      exam: selectedExam,
-                      topicName:
-                          topicController.text.trim(),
-                    ),
-                  );
-                },
-                child: Text(context.tr('Add', 'Tambah')),
-              ),
-            ],
-          );
-        },
-      );
-    },
-  );
+                    Navigator.pop(
+                      dialogContext,
+                      RevisionTopic(
+                        id: existingTopic?.id,
+                        isCompleted: existingTopic?.isCompleted ?? false,
+                        exam: selectedExam,
+                        topicName: topicController.text.trim(),
+                      ),
+                    );
+                  },
+                  child: Text(
+                    existingTopic == null
+                        ? context.tr('Add', 'Tambah')
+                        : context.tr('Save Changes', 'Simpan Perubahan'),
+                  ),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
 
-  final topic = await navigator.push(route);
+    final topic = await navigator.push(route);
 
-  // The route result arrives before its closing animation finishes.
-  // Ignore late speech results and keep the controller alive until
-  // the dialog has been removed from the overlay.
-  dialogActive = false;
-  try {
-    await speech.cancelListening();
-  } catch (error) {
-    debugPrint('Unable to cancel speech recognition: $error');
-  } finally {
-    await route.completed;
-    topicController.dispose();
+    // The route result arrives before its closing animation finishes.
+    // Ignore late speech results and keep the controller alive until
+    // the dialog has been removed from the overlay.
+    dialogActive = false;
+    try {
+      await speech.cancelListening();
+    } catch (error) {
+      debugPrint('Unable to cancel speech recognition: $error');
+    } finally {
+      await route.completed;
+      topicController.dispose();
+    }
+
+    if (topic != null && context.mounted) {
+      if (existingTopic == null) {
+        onAdd(topic);
+      } else {
+        onEdit(topic);
+      }
+    }
   }
-
-  if (topic != null && context.mounted) {
-    onAdd(topic);
-  }
-}
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final completed = topics
-        .where((topic) => topic.isCompleted)
-        .length;
+    final completed = topics.where((topic) => topic.isCompleted).length;
 
-    final progress = topics.isEmpty
-        ? 0.0
-        : completed / topics.length;
+    final progress = topics.isEmpty ? 0.0 : completed / topics.length;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(20),
@@ -236,7 +312,10 @@ class RevisionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            context.tr('Track your examination preparation.', 'Pantau persediaan peperiksaan anda.'),
+            context.tr(
+              'Track your examination preparation.',
+              'Pantau persediaan peperiksaan anda.',
+            ),
             style: TextStyle(color: colors.onSurfaceVariant),
           ),
           const SizedBox(height: 20),
@@ -253,7 +332,10 @@ class RevisionScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.tr('Overall Revision Progress', 'Kemajuan Keseluruhan Ulang Kaji'),
+                  context.tr(
+                    'Overall Revision Progress',
+                    'Kemajuan Keseluruhan Ulang Kaji',
+                  ),
                   style: TextStyle(color: Colors.white70),
                 ),
                 const SizedBox(height: 12),
@@ -275,7 +357,10 @@ class RevisionScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  context.tr('$completed of ${topics.length} topics completed', '$completed daripada ${topics.length} topik selesai'),
+                  context.tr(
+                    '$completed of ${topics.length} topics completed',
+                    '$completed daripada ${topics.length} topik selesai',
+                  ),
                   style: const TextStyle(color: Colors.white),
                 ),
               ],
@@ -290,7 +375,9 @@ class RevisionScreen extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: () => addTopic(context),
               icon: const Icon(Icons.add),
-              label: Text(context.tr('Add Revision Topic', 'Tambah Topik Ulang Kaji')),
+              label: Text(
+                context.tr('Add Revision Topic', 'Tambah Topik Ulang Kaji'),
+              ),
             ),
           ),
 
@@ -301,7 +388,10 @@ class RevisionScreen extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(25),
                 child: Text(
-                  context.tr('No revision topics added yet.', 'Tiada topik ulang kaji ditambah.'),
+                  context.tr(
+                    'No revision topics added yet.',
+                    'Tiada topik ulang kaji ditambah.',
+                  ),
                   style: TextStyle(color: colors.onSurfaceVariant),
                 ),
               ),
@@ -321,8 +411,7 @@ class RevisionScreen extends StatelessWidget {
                 .where((topic) => topic.isCompleted)
                 .length;
 
-            final subjectProgress =
-                subjectCompleted / subjectTopics.length;
+            final subjectProgress = subjectCompleted / subjectTopics.length;
 
             return Card(
               color: theme.cardTheme.color,
@@ -352,7 +441,10 @@ class RevisionScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      context.tr('$subjectCompleted / ${subjectTopics.length} completed', '$subjectCompleted / ${subjectTopics.length} selesai'),
+                      context.tr(
+                        '$subjectCompleted / ${subjectTopics.length} completed',
+                        '$subjectCompleted / ${subjectTopics.length} selesai',
+                      ),
                     ),
                     const Divider(),
 
@@ -362,8 +454,7 @@ class RevisionScreen extends StatelessWidget {
                           Expanded(
                             child: CheckboxListTile(
                               contentPadding: EdgeInsets.zero,
-                              controlAffinity:
-                                  ListTileControlAffinity.leading,
+                              controlAffinity: ListTileControlAffinity.leading,
                               value: topic.isCompleted,
                               title: Text(
                                 topic.topicName,
@@ -379,6 +470,16 @@ class RevisionScreen extends StatelessWidget {
                             ),
                           ),
                           IconButton(
+                            tooltip: context.tr('Edit Topic', 'Edit Topik'),
+                            onPressed: () =>
+                                addTopic(context, existingTopic: topic),
+                            icon: Icon(
+                              Icons.edit_outlined,
+                              color: colors.primary,
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: context.tr('Delete Topic', 'Padam Topik'),
                             onPressed: () => onDelete(topic),
                             icon: const Icon(
                               Icons.delete_outline,

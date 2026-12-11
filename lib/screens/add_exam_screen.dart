@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
+
 import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 
 class AddExamScreen extends StatefulWidget {
   final Exam? existingExam;
+  final List<Exam> existingExams;
 
   const AddExamScreen({
     super.key,
     this.existingExam,
+    this.existingExams = const [],
   });
 
   @override
@@ -24,19 +27,19 @@ class _AddExamScreenState extends State<AddExamScreen> {
   TimeOfDay? selectedTime;
 
   @override
-void initState() {
-  super.initState();
+  void initState() {
+    super.initState();
 
-  final exam = widget.existingExam;
+    final exam = widget.existingExam;
 
-  if (exam != null) {
-    _codeController.text = exam.subjectCode;
-    _nameController.text = exam.subjectName;
-    _venueController.text = exam.venue;
-    selectedDate = exam.examDate;
-    selectedTime = TimeOfDay.fromDateTime(exam.examDate);
+    if (exam != null) {
+      _codeController.text = exam.subjectCode;
+      _nameController.text = exam.subjectName;
+      _venueController.text = exam.venue;
+      selectedDate = exam.examDate;
+      selectedTime = TimeOfDay.fromDateTime(exam.examDate);
+    }
   }
-}
 
   Future<void> pickDate() async {
     final date = await showDatePicker(
@@ -56,7 +59,7 @@ void initState() {
   Future<void> pickTime() async {
     final time = await showTimePicker(
       context: context,
-      initialTime: selectedTime ??TimeOfDay.now(),
+      initialTime: selectedTime ?? TimeOfDay.now(),
     );
 
     if (time != null && mounted) {
@@ -72,7 +75,12 @@ void initState() {
     if (selectedDate == null || selectedTime == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(context.tr('Please select exam date and time', 'Sila pilih tarikh dan masa peperiksaan')),
+          content: Text(
+            context.tr(
+              'Please select exam date and time',
+              'Sila pilih tarikh dan masa peperiksaan',
+            ),
+          ),
         ),
       );
       return;
@@ -85,6 +93,27 @@ void initState() {
       selectedTime!.hour,
       selectedTime!.minute,
     );
+
+    final duplicate = widget.existingExams.any(
+      (exam) =>
+          exam.id != widget.existingExam?.id &&
+          exam.subjectCode.trim().toLowerCase() ==
+              _codeController.text.trim().toLowerCase() &&
+          exam.examDate == examDateTime,
+    );
+    if (duplicate) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            context.tr(
+              'An examination for this subject and time already exists.',
+              'Peperiksaan untuk subjek dan masa ini sudah wujud.',
+            ),
+          ),
+        ),
+      );
+      return;
+    }
 
     final exam = Exam(
       id: widget.existingExam?.id,
@@ -117,9 +146,7 @@ void initState() {
         prefixIcon: Icon(icon),
         filled: true,
         fillColor: Theme.of(context).cardTheme.color,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(15)),
       ),
       validator: (value) {
         if (value == null || value.trim().isEmpty) {
@@ -135,10 +162,10 @@ void initState() {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-  widget.existingExam == null
-      ? context.tr('Add Examination', 'Tambah Peperiksaan')
-      : context.tr('Edit Examination', 'Edit Peperiksaan'),
-      ),
+          widget.existingExam == null
+              ? context.tr('Add Examination', 'Tambah Peperiksaan')
+              : context.tr('Edit Examination', 'Edit Peperiksaan'),
+        ),
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -157,8 +184,13 @@ void initState() {
               ),
               const SizedBox(height: 8),
               Text(
-                context.tr('Enter your examination details below.', 'Masukkan maklumat peperiksaan anda di bawah.'),
-                style: TextStyle(color: Theme.of(context).colorScheme.onSurfaceVariant),
+                context.tr(
+                  'Enter your examination details below.',
+                  'Masukkan maklumat peperiksaan anda di bawah.',
+                ),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
               const SizedBox(height: 25),
 
@@ -192,10 +224,13 @@ void initState() {
                   leading: const Icon(Icons.calendar_month),
                   title: Text(
                     selectedDate == null
-                        ? context.tr('Select Examination Date', 'Pilih Tarikh Peperiksaan')
+                        ? context.tr(
+                            'Select Examination Date',
+                            'Pilih Tarikh Peperiksaan',
+                          )
                         : '${selectedDate!.day}/'
-                          '${selectedDate!.month}/'
-                          '${selectedDate!.year}',
+                              '${selectedDate!.month}/'
+                              '${selectedDate!.year}',
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios),
                   onTap: pickDate,
@@ -210,7 +245,10 @@ void initState() {
                   leading: const Icon(Icons.access_time),
                   title: Text(
                     selectedTime == null
-                        ? context.tr('Select Examination Time', 'Pilih Masa Peperiksaan')
+                        ? context.tr(
+                            'Select Examination Time',
+                            'Pilih Masa Peperiksaan',
+                          )
                         : selectedTime!.format(context),
                   ),
                   trailing: const Icon(Icons.arrow_forward_ios),
@@ -226,7 +264,9 @@ void initState() {
                 child: FilledButton.icon(
                   onPressed: saveExam,
                   icon: const Icon(Icons.save_outlined),
-                  label: Text(context.tr('Save Examination', 'Simpan Peperiksaan')),
+                  label: Text(
+                    context.tr('Save Examination', 'Simpan Peperiksaan'),
+                  ),
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFF244E68),
                   ),

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'screens/splash_screen.dart';
+import 'screens/lock_screen.dart';
 import 'services/settings_service.dart';
 
 Future<void> main() async {
@@ -33,13 +35,14 @@ class ExamReadyApp extends StatelessWidget {
 
           theme: ThemeData(
             useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF244E68),
-              brightness: Brightness.light,
-            ).copyWith(
-              secondary: const Color(0xFF2A8C82),
-              surface: const Color(0xFFF4F6F7),
-            ),
+            colorScheme:
+                ColorScheme.fromSeed(
+                  seedColor: const Color(0xFF244E68),
+                  brightness: Brightness.light,
+                ).copyWith(
+                  secondary: const Color(0xFF2A8C82),
+                  surface: const Color(0xFFF4F6F7),
+                ),
             scaffoldBackgroundColor: const Color(0xFFF4F6F7),
             appBarTheme: const AppBarTheme(
               backgroundColor: Color(0xFFF4F6F7),
@@ -76,14 +79,15 @@ class ExamReadyApp extends StatelessWidget {
 
           darkTheme: ThemeData(
             useMaterial3: true,
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF244E68),
-              brightness: Brightness.dark,
-            ).copyWith(
-              primary: const Color(0xFF4C8DAD),
-              secondary: const Color(0xFF63B5AC),
-              surface: const Color(0xFF0F1B26),
-            ),
+            colorScheme:
+                ColorScheme.fromSeed(
+                  seedColor: const Color(0xFF244E68),
+                  brightness: Brightness.dark,
+                ).copyWith(
+                  primary: const Color(0xFF4C8DAD),
+                  secondary: const Color(0xFF63B5AC),
+                  surface: const Color(0xFF0F1B26),
+                ),
             scaffoldBackgroundColor: const Color(0xFF0B1620),
             appBarTheme: const AppBarTheme(
               backgroundColor: Color(0xFF0B1620),
@@ -118,6 +122,11 @@ class ExamReadyApp extends StatelessWidget {
             ),
           ),
 
+          builder: (context, child) => ValueListenableBuilder<bool>(
+            valueListenable: settings.appLocked,
+            builder: (context, locked, _) =>
+                locked ? const LockScreen() : child!,
+          ),
           home: const SplashScreen(),
         );
       },

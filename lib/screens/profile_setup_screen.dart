@@ -1,28 +1,24 @@
 import 'package:flutter/material.dart';
+
+import '../services/localization_service.dart';
 import '../models/profile_model.dart';
 import '../services/profile_services.dart';
 
 class ProfileSetupScreen extends StatefulWidget {
   final StudentProfile? existingProfile;
 
-  const ProfileSetupScreen({
-    super.key,
-    this.existingProfile,
-  });
+  const ProfileSetupScreen({super.key, this.existingProfile});
 
   @override
-  State<ProfileSetupScreen> createState() =>
-      _ProfileSetupScreenState();
+  State<ProfileSetupScreen> createState() => _ProfileSetupScreenState();
 }
 
-class _ProfileSetupScreenState
-    extends State<ProfileSetupScreen> {
+class _ProfileSetupScreenState extends State<ProfileSetupScreen> {
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
   final _idController = TextEditingController();
-  final _programmeController =
-      TextEditingController();
+  final _programmeController = TextEditingController();
 
   String? selectedSemester;
 
@@ -38,7 +34,10 @@ class _ProfileSetupScreenState
       _nameController.text = profile.name;
       _idController.text = profile.studentId;
       _programmeController.text = profile.programme;
-      selectedSemester = profile.semester;
+      selectedSemester =
+          List.generate(12, (i) => '${i + 1}').contains(profile.semester)
+          ? profile.semester
+          : null;
     }
   }
 
@@ -59,8 +58,7 @@ class _ProfileSetupScreenState
     );
 
     try {
-      await ProfileService.instance
-          .saveProfile(profile);
+      await ProfileService.instance.saveProfile(profile);
 
       if (!mounted) return;
 
@@ -70,7 +68,12 @@ class _ProfileSetupScreenState
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Unable to save profile: $e'),
+          content: Text(
+            context.tr(
+              'Unable to save profile: $e',
+              'Gagal menyimpan profil: $e',
+            ),
+          ),
         ),
       );
     } finally {
@@ -92,22 +95,24 @@ class _ProfileSetupScreenState
     required String label,
     required IconData icon,
     required TextEditingController controller,
-    TextInputType keyboardType =
-        TextInputType.text,
+    TextInputType keyboardType = TextInputType.text,
   }) {
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-      ),
+      decoration: InputDecoration(labelText: label, prefixIcon: Icon(icon)),
       validator: (value) {
-        if (value == null ||
-            value.trim().isEmpty) {
-          return 'Please enter $label';
+        if (value == null || value.trim().isEmpty) {
+          return context.tr('Please enter $label', 'Sila masukkan $label');
         }
 
+        if (controller == _idController &&
+            !RegExp(r'^[0-9]+$').hasMatch(value.trim())) {
+          return context.tr(
+            'Student ID must contain digits only',
+            'ID pelajar mesti mengandungi angka sahaja',
+          );
+        }
         return null;
       },
     );
@@ -115,8 +120,7 @@ class _ProfileSetupScreenState
 
   @override
   Widget build(BuildContext context) {
-    final isEditing =
-        widget.existingProfile != null;
+    final isEditing = widget.existingProfile != null;
 
     final colors = Theme.of(context).colorScheme;
 
@@ -124,8 +128,8 @@ class _ProfileSetupScreenState
       appBar: AppBar(
         title: Text(
           isEditing
-              ? 'Edit Profile'
-              : 'Profile Setup',
+              ? context.tr('Edit Profile', 'Edit Profil')
+              : context.tr('Profile Setup', 'Tetapan Profil'),
         ),
       ),
 
@@ -137,8 +141,7 @@ class _ProfileSetupScreenState
             key: _formKey,
 
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
 
               children: [
                 Center(
@@ -151,8 +154,7 @@ class _ProfileSetupScreenState
                           ? const Color(0xFF244E68)
                           : colors.primary,
 
-                      borderRadius:
-                          BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(24),
                     ),
 
                     child: const Icon(
@@ -167,8 +169,14 @@ class _ProfileSetupScreenState
 
                 Text(
                   isEditing
-                      ? 'Update Your Information'
-                      : 'Welcome to ExamReady!',
+                      ? context.tr(
+                          'Update Your Information',
+                          'Kemas Kini Maklumat Anda',
+                        )
+                      : context.tr(
+                          'Welcome to ExamReady!',
+                          'Selamat Datang ke ExamReady!',
+                        ),
 
                   style: const TextStyle(
                     fontSize: 26,
@@ -180,18 +188,22 @@ class _ProfileSetupScreenState
 
                 Text(
                   isEditing
-                      ? 'Keep your profile up to date.'
-                      : 'Personalize your study experience.',
+                      ? context.tr(
+                          'Keep your profile up to date.',
+                          'Pastikan profil anda terkini.',
+                        )
+                      : context.tr(
+                          'Personalize your study experience.',
+                          'Sesuaikan pengalaman belajar anda.',
+                        ),
 
-                  style: TextStyle(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: TextStyle(color: colors.onSurfaceVariant),
                 ),
 
                 const SizedBox(height: 30),
 
                 buildInput(
-                  label: 'Full Name',
+                  label: context.tr('Full Name', 'Nama Penuh'),
                   icon: Icons.person_outline,
                   controller: _nameController,
                 ),
@@ -199,7 +211,8 @@ class _ProfileSetupScreenState
                 const SizedBox(height: 16),
 
                 buildInput(
-                  label: 'Student ID',
+                  label: context.tr('Student ID', 'ID Pelajar'),
+                  keyboardType: TextInputType.number,
                   icon: Icons.badge_outlined,
                   controller: _idController,
                 ),
@@ -207,7 +220,7 @@ class _ProfileSetupScreenState
                 const SizedBox(height: 16),
 
                 buildInput(
-                  label: 'Programme',
+                  label: context.tr('Programme', 'Program'),
                   icon: Icons.school_outlined,
                   controller: _programmeController,
                 ),
@@ -219,24 +232,17 @@ class _ProfileSetupScreenState
 
                   decoration: const InputDecoration(
                     labelText: 'Semester',
-                    prefixIcon:
-                        Icon(Icons.menu_book_outlined),
+                    prefixIcon: Icon(Icons.menu_book_outlined),
                   ),
 
-                  items: List.generate(
-                    12,
-                    (index) {
-                      final semester =
-                          '${index + 1}';
+                  items: List.generate(12, (index) {
+                    final semester = '${index + 1}';
 
-                      return DropdownMenuItem(
-                        value: semester,
-                        child: Text(
-                          'Semester $semester',
-                        ),
-                      );
-                    },
-                  ),
+                    return DropdownMenuItem(
+                      value: semester,
+                      child: Text('Semester $semester'),
+                    );
+                  }),
 
                   onChanged: (value) {
                     setState(() {
@@ -246,7 +252,10 @@ class _ProfileSetupScreenState
 
                   validator: (value) {
                     if (value == null) {
-                      return 'Please select semester';
+                      return context.tr(
+                        'Please select semester',
+                        'Sila pilih semester',
+                      );
                     }
 
                     return null;
@@ -260,19 +269,16 @@ class _ProfileSetupScreenState
                   height: 52,
 
                   child: FilledButton.icon(
-                    onPressed:
-                        isSaving ? null : saveProfile,
+                    onPressed: isSaving ? null : saveProfile,
 
-                    icon: const Icon(
-                      Icons.check_circle_outline,
-                    ),
+                    icon: const Icon(Icons.check_circle_outline),
 
                     label: Text(
                       isSaving
-                          ? 'Saving...'
+                          ? context.tr('Saving...', 'Menyimpan...')
                           : isEditing
-                              ? 'Save Changes'
-                              : 'Get Started',
+                          ? context.tr('Save Changes', 'Simpan Perubahan')
+                          : context.tr('Get Started', 'Mula'),
                     ),
                   ),
                 ),
@@ -281,8 +287,10 @@ class _ProfileSetupScreenState
 
                 Center(
                   child: Text(
-                    'Your profile is stored locally '
-                    'on this device.',
+                    context.tr(
+                      'Your profile is stored locally on this device.',
+                      'Profil anda disimpan pada peranti ini.',
+                    ),
 
                     textAlign: TextAlign.center,
 

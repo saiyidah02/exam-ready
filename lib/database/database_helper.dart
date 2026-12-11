@@ -1,11 +1,11 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
+
 import '../models/exam_model.dart';
 import '../models/revision_model.dart';
 
 class DatabaseHelper {
-  static final DatabaseHelper instance =
-      DatabaseHelper._init();
+  static final DatabaseHelper instance = DatabaseHelper._init();
 
   static Database? _database;
 
@@ -33,10 +33,7 @@ class DatabaseHelper {
     );
   }
 
-  Future<void> _createDB(
-    Database db,
-    int version,
-  ) async {
+  Future<void> _createDB(Database db, int version) async {
     await db.execute('''
       CREATE TABLE exams (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -64,20 +61,14 @@ class DatabaseHelper {
   Future<int> insertExam(Exam exam) async {
     final db = await database;
 
-    return db.insert(
-      'exams',
-      exam.toMap(),
-    );
+    return db.insert('exams', exam.toMap());
   }
 
   // READ ALL EXAMS
   Future<List<Exam>> getExams() async {
     final db = await database;
 
-    final result = await db.query(
-      'exams',
-      orderBy: 'examDate ASC',
-    );
+    final result = await db.query('exams', orderBy: 'examDate ASC');
 
     return result.map(Exam.fromMap).toList();
   }
@@ -98,39 +89,23 @@ class DatabaseHelper {
   Future<int> deleteExam(int id) async {
     final db = await database;
 
-    return db.delete(
-      'exams',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return db.delete('exams', where: 'id = ?', whereArgs: [id]);
   }
 
   // INSERT REVISION TOPIC
-  Future<int> insertRevision(
-    RevisionTopic topic,
-  ) async {
+  Future<int> insertRevision(RevisionTopic topic) async {
     final db = await database;
 
-    return db.insert(
-      'revision_topics',
-      topic.toMap(),
-    );
+    return db.insert('revision_topics', topic.toMap());
   }
 
   // READ REVISION TOPICS
-  Future<List<RevisionTopic>> getRevisionTopics(
-    List<Exam> exams,
-  ) async {
+  Future<List<RevisionTopic>> getRevisionTopics(List<Exam> exams) async {
     final db = await database;
 
-    final result = await db.query(
-      'revision_topics',
-      orderBy: 'id ASC',
-    );
+    final result = await db.query('revision_topics', orderBy: 'id ASC');
 
-    final examsById = {
-      for (final exam in exams) exam.id: exam,
-    };
+    final examsById = {for (final exam in exams) exam.id: exam};
 
     final topics = <RevisionTopic>[];
 
@@ -138,9 +113,7 @@ class DatabaseHelper {
       final exam = examsById[map['examId']];
 
       if (exam != null) {
-        topics.add(
-          RevisionTopic.fromMap(map, exam),
-        );
+        topics.add(RevisionTopic.fromMap(map, exam));
       }
     }
 
@@ -148,9 +121,7 @@ class DatabaseHelper {
   }
 
   // UPDATE REVISION TOPIC
-  Future<int> updateRevision(
-    RevisionTopic topic,
-  ) async {
+  Future<int> updateRevision(RevisionTopic topic) async {
     final db = await database;
 
     return db.update(
@@ -165,10 +136,6 @@ class DatabaseHelper {
   Future<int> deleteRevision(int id) async {
     final db = await database;
 
-    return db.delete(
-      'revision_topics',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    return db.delete('revision_topics', where: 'id = ?', whereArgs: [id]);
   }
 }

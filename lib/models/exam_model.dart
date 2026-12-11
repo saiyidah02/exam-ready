@@ -16,17 +16,9 @@ class Exam {
   int get daysLeft {
     final now = DateTime.now();
 
-    final today = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    );
+    final today = DateTime(now.year, now.month, now.day);
 
-    final date = DateTime(
-      examDate.year,
-      examDate.month,
-      examDate.day,
-    );
+    final date = DateTime(examDate.year, examDate.month, examDate.day);
 
     return date.difference(today).inDays;
   }
@@ -46,9 +38,7 @@ class Exam {
       id: map['id'] as int,
       subjectCode: map['subjectCode'] as String,
       subjectName: map['subjectName'] as String,
-      examDate: DateTime.parse(
-        map['examDate'] as String,
-      ),
+      examDate: DateTime.parse(map['examDate'] as String),
       venue: map['venue'] as String,
     );
   }

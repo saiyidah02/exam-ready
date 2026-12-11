@@ -10,20 +10,18 @@ class SpeechService {
   bool get isListening => _speech.isListening;
 
   Future<bool> initialize() async {
-    return await _speech.initialize(
-      options: [SpeechToText.androidNoBluetooth],
-    );
+    return await _speech.initialize(options: [SpeechToText.androidNoBluetooth]);
   }
 
-  Future<void> startListening(
-    Function(String) onResult,
-  ) async {
+  Future<void> startListening(Function(String) onResult) async {
     await _speech.listen(
       onResult: (result) {
         onResult(result.recognizedWords);
       },
-      listenFor: const Duration(seconds: 30),
-      pauseFor: const Duration(seconds: 5),
+      listenOptions: SpeechListenOptions(
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 5),
+      ),
     );
   }
 

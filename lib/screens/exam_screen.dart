@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/localization_service.dart';
 import '../models/exam_model.dart';
 
@@ -20,20 +21,22 @@ class ExamScreen extends StatelessWidget {
     final primaryTextColor = isDark ? Colors.white : const Color(0xFF17324D);
     final secondaryTextColor = isDark ? const Color(0xFFB9C7D4) : Colors.grey;
     final cardColor = isDark ? const Color(0xFF152331) : Colors.white;
-    final accentColor = isDark ? const Color(0xFF8FC5DF) : const Color(0xFF244E68);
-    final accentBackground = isDark ? const Color(0xFF344657) : const Color(0xFFE6EEF3);
+    final accentColor = isDark
+        ? const Color(0xFF8FC5DF)
+        : const Color(0xFF244E68);
+    final accentBackground = isDark
+        ? const Color(0xFF344657)
+        : const Color(0xFFE6EEF3);
     if (exams.isEmpty) {
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.event_note_outlined,
-              size: 60,
-              color: Color(0xFF8AA8B9),
-            ),
+            Icon(Icons.event_note_outlined, size: 60, color: Color(0xFF8AA8B9)),
             SizedBox(height: 12),
-            Text(context.tr('No examinations added', 'Tiada peperiksaan ditambah')),
+            Text(
+              context.tr('No examinations added', 'Tiada peperiksaan ditambah'),
+            ),
           ],
         ),
       );
@@ -46,14 +49,16 @@ class ExamScreen extends StatelessWidget {
         final exam = exams[index];
 
         final date = exam.examDate;
-        final time = TimeOfDay.fromDateTime(date)
-            .format(context);
+        final time = TimeOfDay.fromDateTime(date).format(context);
 
         final countdown = exam.daysLeft < 0
             ? context.tr('Completed', 'Selesai')
             : exam.daysLeft == 0
-                ? context.tr('Today', 'Hari ini')
-                : context.tr('${exam.daysLeft} days left', '${exam.daysLeft} hari lagi');
+            ? context.tr('Today', 'Hari ini')
+            : context.tr(
+                '${exam.daysLeft} days left',
+                '${exam.daysLeft} hari lagi',
+              );
 
         return Card(
           color: cardColor,
@@ -64,8 +69,7 @@ class ExamScreen extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
-              crossAxisAlignment:
-                  CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
@@ -73,19 +77,14 @@ class ExamScreen extends StatelessWidget {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: accentBackground,
-                        borderRadius:
-                            BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(
-                        Icons.menu_book_rounded,
-                        color: accentColor,
-                      ),
+                      child: Icon(Icons.menu_book_rounded, color: accentColor),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             exam.subjectCode,
@@ -129,9 +128,7 @@ class ExamScreen extends StatelessWidget {
                       color: secondaryTextColor,
                     ),
                     const SizedBox(width: 8),
-                    Text(
-                      '${date.day}/${date.month}/${date.year}',
-                    ),
+                    Text('${date.day}/${date.month}/${date.year}'),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -166,8 +163,7 @@ class ExamScreen extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: accentBackground,
-                    borderRadius:
-                        BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     countdown,
